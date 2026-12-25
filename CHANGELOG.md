@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [0.9.4] - 2026-12-26
+
 ### 추가
 
 - `LaunchingService(fetchTimeout:)`로 `fetchAppUpdateStatus()`가 Remote Config 조회를 기다리는 최대 시간을 정할 수 있습니다. 기본값은 7초(`LaunchingService.defaultFetchTimeout`)입니다.
@@ -11,11 +13,6 @@
 ### 변경
 
 - `fetchAppUpdateStatus()`가 제한 시간 안에 조회를 끝내지 못하면 현재 활성값 또는 기본값으로 상태를 판단합니다. 이전에는 응답이 느린 네트워크에서 Firebase의 제한 시간(기본 60초, 설치 등록 요청은 별도)까지 반환하지 않아 앱의 시작 화면이 그만큼 유지됐습니다. 제한 시간을 넘긴 조회는 취소되지 않고 계속 진행되어, 늦게 받은 값은 다음 조회에 쓰입니다.
-
-## [0.9.4] - 2026-07-08
-
-### 변경
-
 - Notice 활성 기간의 현재 시간 판정을 `NoticeChecker`로 단일화해 `RemoteConfigNoticeParser`가 Remote Config 값 파싱과 모델 생성만 담당하도록 정리했습니다.
 - `NoticeChecker`의 현재 시각 판정을 `Dependencies`의 date 의존성으로 통합해 Notice 활성 기간 테스트가 시스템 현재 시각에 직접 의존하지 않도록 개선했습니다.
 - `NoticeInfo`에서 `NoticeAlert`로 변환하는 초기화를 분리해 `NoticeChecker`가 Notice 활성 기간 판정에 집중하도록 정리했습니다.
