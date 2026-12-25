@@ -101,7 +101,7 @@ public enum LaunchingServiceError: Error, Equatable, Sendable {
 
 `fetchAppUpdateStatus()`는 Firebase Remote Config의 `fetchAndActivate()`가 실패해도 현재 활성값 또는 기본값을 기준으로 앱 상태 파싱을 계속 진행합니다.
 
-조회를 기다리는 시간에는 상한이 있습니다. 기본값은 7초이며 `LaunchingService(fetchTimeout:)`로 바꿀 수 있습니다. 제한 시간이 지나면 조회가 끝나지 않았어도 현재 활성값 또는 기본값으로 상태를 판단하므로, 응답이 느린 네트워크에서도 앱의 시작 화면이 그 이상 유지되지 않습니다. 이때 조회는 취소되지 않고 계속 진행되어, 늦게 받은 값은 다음 `fetchAppUpdateStatus()` 호출에 쓰입니다. 이 상한은 `RemoteConfigSettings.fetchTimeout`이 적용되지 않는 Firebase 설치 등록 요청까지 포함합니다.
+조회를 기다리는 시간에는 상한이 있습니다. 기본값은 7초이며 `LaunchingService(fetchTimeout:)`로 바꿀 수 있습니다. 제한 시간이 지나면 조회가 끝나지 않았어도 현재 활성값 또는 기본값으로 상태를 판단하므로, 응답이 느린 네트워크에서도 앱의 시작 화면이 그 이상 유지되지 않습니다. 이때 조회는 취소되지 않고 계속 진행되어, 늦게 받은 값은 다음 `fetchAppUpdateStatus()` 호출에 쓰입니다. 이 상한은 `RemoteConfigSettings.fetchTimeout`이 적용되지 않는 Firebase 설치 등록 요청까지 포함합니다. 호출한 작업이 취소된 경우에도 조회를 기다리지 않고 같은 방식으로 상태를 반환하며 `CancellationError`는 던지지 않습니다.
 
 ```swift
 let service = LaunchingService(fetchTimeout: 3)

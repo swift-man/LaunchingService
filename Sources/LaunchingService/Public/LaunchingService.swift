@@ -40,6 +40,10 @@ public final class LaunchingService: LaunchingInteractable, Sendable {
 
   /// Firebase - RemoteConfig 의 값을 가져오고 계산 된 앱의 상태를 반환 합니다.
   ///
+  /// 조회가 제한 시간을 넘기거나 호출한 작업이 취소되면 조회를 기다리지 않고, 현재 활성값 또는
+  /// 기본값으로 판단한 상태를 반환합니다. 취소되어도 `CancellationError` 를 던지지 않으므로,
+  /// 취소된 호출의 결과를 구분해야 하면 호출한 쪽에서 `Task.isCancelled` 를 확인합니다.
+  ///
   /// - Returns: ``AppUpdateStatus`` - `valid`, `forceUpdate`, `optionalUpdate`
   /// - Throws: ``LaunchingServiceError``
   public func fetchAppUpdateStatus() async throws -> AppUpdateStatus {

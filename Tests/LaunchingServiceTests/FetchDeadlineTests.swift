@@ -109,6 +109,8 @@ struct FetchDeadlineTests {
     waiting.cancel()
     await waiting.value
 
+    // 잘못 만들어진 조회 작업이 있다면 실행될 틈을 줍니다. 정상 구현은 작업을 만들지 않습니다.
+    try? await Task.sleep(nanoseconds: 50_000_000)
     #expect(await !started.value)
   }
 
