@@ -23,6 +23,7 @@ public final class LaunchingService: LaunchingInteractable, Sendable {
   ///   시간(초)입니다. 이 시간이 지나면 조회가 끝나지 않았어도 현재 활성값 또는 기본값으로 상태를
   ///   판단합니다. 조회는 취소되지 않고 계속 진행되어, 늦게 받은 값은 다음 조회에 쓰입니다.
   ///   Firebase 설치 등록처럼 `RemoteConfigSettings.fetchTimeout` 이 적용되지 않는 요청도 포함합니다.
+  ///   0 이하와 NaN 은 기다리지 않는다는 뜻이고, `.infinity` 는 조회가 끝날 때까지 기다립니다.
   public init(fetchTimeout: TimeInterval = LaunchingService.defaultFetchTimeout) {
     self.remoteConfigClient = FirebaseRemoteConfigClient()
     self.appVersionProvider = MainBundleReleaseVersionProvider()
