@@ -5,22 +5,36 @@
 //  Created by SwiftMan on 2023/01/31.
 //
 
+import Foundation
+
 /// 앱을 구성하기 전 외부로 부터 설정을 가져와 앱 상태를 반환하는 서비스 입니다.
 @available(iOS 15.0, macOS 12, tvOS 15, watchOS 8.0, *)
 public final class LaunchingService: LaunchingInteractable, Sendable {
+  /// ``init(fetchTimeout:)`` 의 기본 제한 시간(초)입니다.
+  public static let defaultFetchTimeout: TimeInterval = 7
+
   private let remoteConfigClient: any RemoteConfigClient
   private let appVersionProvider: any AppReleaseVersionProviding
+  private let deadline: FetchDeadline
 
-  /// Creates an instance with the given alignment.
-  public init() {
+  /// Firebase Remote Config 를 읽는 서비스를 만듭니다.
+  ///
+  /// - Parameter fetchTimeout: ``fetchAppUpdateStatus()`` 가 Remote Config 조회를 기다리는 최대
+  ///   시간(초)입니다. 이 시간이 지나면 조회가 끝나지 않았어도 현재 활성값 또는 기본값으로 상태를
+  ///   판단합니다. 조회는 취소되지 않고 계속 진행되어, 늦게 받은 값은 다음 조회에 쓰입니다.
+  ///   Firebase 설치 등록처럼 `RemoteConfigSettings.fetchTimeout` 이 적용되지 않는 요청도 포함합니다.
+  public init(fetchTimeout: TimeInterval = LaunchingService.defaultFetchTimeout) {
     self.remoteConfigClient = FirebaseRemoteConfigClient()
     self.appVersionProvider = MainBundleReleaseVersionProvider()
+    self.deadline = FetchDeadline(timeout: fetchTimeout)
   }
 
   init(remoteConfigClient: any RemoteConfigClient,
-       appVersionProvider: any AppReleaseVersionProviding) {
+       appVersionProvider: any AppReleaseVersionProviding,
+       deadline: FetchDeadline = FetchDeadline(timeout: LaunchingService.defaultFetchTimeout)) {
     self.remoteConfigClient = remoteConfigClient
     self.appVersionProvider = appVersionProvider
+    self.deadline = deadline
   }
 
   /// Firebase - RemoteConfig 의 값을 가져오고 계산 된 앱의 상태를 반환 합니다.
@@ -28,10 +42,10 @@ public final class LaunchingService: LaunchingInteractable, Sendable {
   /// - Returns: ``AppUpdateStatus`` - `valid`, `forceUpdate`, `optionalUpdate`
   /// - Throws: ``LaunchingServiceError``
   public func fetchAppUpdateStatus() async throws -> AppUpdateStatus {
-    do {
-      try await remoteConfigClient.fetchAndActivate()
-    } catch {
-      // Continue with the currently active or default RemoteConfig values.
+    let remoteConfigClient = self.remoteConfigClient
+    // 조회가 실패하거나 제한 시간을 넘기면 현재 활성값 또는 기본값으로 계속합니다.
+    await deadline.wait {
+      try? await remoteConfigClient.fetchAndActivate()
     }
 
     let releaseVersion = try appVersionProvider.releaseVersion()
