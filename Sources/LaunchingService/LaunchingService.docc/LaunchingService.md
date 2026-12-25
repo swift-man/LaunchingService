@@ -15,7 +15,7 @@ let status = try await service.fetchAppUpdateStatus()
 
 ### Runtime Flow
 
-`fetchAppUpdateStatus()`는 Firebase Remote Config의 `fetchAndActivate()`를 먼저 시도합니다. fetch가 실패해도 즉시 오류로 종료하지 않고, 현재 활성값 또는 기본값을 기준으로 상태 파싱을 계속 진행합니다. 이후 앱 버전과 Remote Config 값을 비교해 아래 우선순서로 상태를 판단합니다.
+`fetchAppUpdateStatus()`는 Firebase Remote Config의 `fetchAndActivate()`를 먼저 시도합니다. fetch가 실패해도 즉시 오류로 종료하지 않고, 현재 활성값 또는 기본값을 기준으로 상태 파싱을 계속 진행합니다. fetch가 제한 시간(기본 7초, ``LaunchingService/init(fetchTimeout:)``)을 넘겨도 마찬가지이며, 그 fetch는 취소되지 않고 계속 진행되어 다음 호출에 반영됩니다. 이후 앱 버전과 Remote Config 값을 비교해 아래 우선순서로 상태를 판단합니다.
 
 1. Force update
 2. Blacklist force update

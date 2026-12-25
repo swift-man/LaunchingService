@@ -101,6 +101,12 @@ public enum LaunchingServiceError: Error, Equatable, Sendable {
 
 `fetchAppUpdateStatus()`는 Firebase Remote Config의 `fetchAndActivate()`가 실패해도 현재 활성값 또는 기본값을 기준으로 앱 상태 파싱을 계속 진행합니다.
 
+조회를 기다리는 시간에는 상한이 있습니다. 기본값은 7초이며 `LaunchingService(fetchTimeout:)`로 바꿀 수 있습니다. 제한 시간이 지나면 조회가 끝나지 않았어도 현재 활성값 또는 기본값으로 상태를 판단하므로, 응답이 느린 네트워크에서도 앱의 시작 화면이 그 이상 유지되지 않습니다. 이때 조회는 취소되지 않고 계속 진행되어, 늦게 받은 값은 다음 `fetchAppUpdateStatus()` 호출에 쓰입니다. 이 상한은 `RemoteConfigSettings.fetchTimeout`이 적용되지 않는 Firebase 설치 등록 요청까지 포함합니다. 호출한 작업이 취소된 경우에도 조회를 기다리지 않고 같은 방식으로 상태를 반환하며 `CancellationError`는 던지지 않습니다.
+
+```swift
+let service = LaunchingService(fetchTimeout: 3)
+```
+
 값이 없거나 공백인 경우의 동작은 키의 역할에 따라 다릅니다.
 
 - Force update는 `forceUpdateAlertDoneLinkURLKey`와 `forceUpdateAppVersionKey`가 활성 조건입니다.
@@ -137,6 +143,7 @@ Force update와 Optional update의 버전 비교는 단순 문자열 비교가 �
 | Case | Result |
 | --- | --- |
 | `fetchAndActivate()` 실패 | fetch 실패만으로는 종료하지 않고 현재 활성값 또는 기본값으로 상태 파싱을 계속합니다. 앱 버전 조회 실패는 여전히 throw될 수 있습니다. |
+| `fetchAndActivate()`가 제한 시간(기본 7초)을 넘김 | 조회를 기다리지 않고 현재 활성값 또는 기본값으로 상태 파싱을 계속합니다. 조회는 계속 진행되어 다음 호출에 반영됩니다. |
 | `forceUpdateAppVersionKey`가 없거나 공백 | Force update 버전 비교를 건너뛰고 Blacklist force update를 평가합니다. |
 | `forceUpdateAlertDoneLinkURLKey`가 없거나 URL로 파싱되지 않음 | Force update와 Blacklist force update를 모두 비활성으로 판단하고 Optional update를 평가합니다. |
 | `blackListVersionsKey`가 없거나 공백 | Blacklist force update를 건너뛰고 Optional update를 평가합니다. |
